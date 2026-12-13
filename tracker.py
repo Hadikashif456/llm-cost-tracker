@@ -55,7 +55,7 @@ class CostTracker:
             return 0.0
         now = now or datetime.now()
         first = min(c.when for c in self.calls)
-        days_used = max((now - first).total_seconds() / 86400, 1 / 24)
+        days_used = max((now - first).total_seconds() / 86400, 1.0)
         per_day = self.total_cost / days_used
         return per_day * 30
 

@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-cost-tracker"
+version = "0.1.0"
+description = "Know what your AI app really costs. Track LLM calls, see budget left, and predict the month bill."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Hadi Kashif" }]
+
+[tool.setuptools]
+py-modules = ["tracker"]
