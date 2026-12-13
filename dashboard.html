@@ -1,87 +1,119 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LLM Cost Tracker</title>
+<title>LLM Cost Tracker — Know what your AI costs</title>
 <style>
   *{box-sizing:border-box;margin:0}
-  :root{--paper:#f6f3ec;--ink:#16150f;--muted:#6f6a5e;--line:#d9d2c2;--accent:#1e5c46;--amber:#c46a1b}
-  body{background:var(--paper);color:var(--ink);font-family:Helvetica,Arial,sans-serif;padding:0 6vw 80px}
-  header{display:flex;justify-content:space-between;align-items:center;padding:26px 0;border-bottom:1px solid var(--ink)}
+  :root{--bg:#0d1512;--panel:#12201a;--cream:#f3efe4;--muted:#9db3a8;--line:#234034;--gold:#d9a441;--mint:#4ade80}
+  body{background:var(--bg);color:var(--cream);font-family:Helvetica,Arial,sans-serif;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background:radial-gradient(900px 500px at 85% -10%,rgba(217,164,65,.16),transparent 60%),
+               radial-gradient(800px 600px at -10% 30%,rgba(74,222,128,.10),transparent 60%)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 6vw 90px;position:relative}
+  header{display:flex;justify-content:space-between;align-items:center;padding:28px 0}
   .logo{font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:14px}
-  .logo span{color:var(--accent)}
-  nav{font-size:13px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
-  nav b{color:var(--ink)}
-  .hero{padding:72px 0 56px;display:grid;grid-template-columns:1.4fr 1fr;gap:48px;align-items:end}
-  h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(48px,7.5vw,96px);line-height:1.02;letter-spacing:-.02em}
-  h1 em{font-style:italic;color:var(--accent)}
-  .lede{font-size:18px;line-height:1.6;color:#3c392f;max-width:42ch}
-  .lede b{color:var(--ink)}
-  section{border-top:1px solid var(--ink);padding:40px 0 52px}
-  .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:34px}
-  .no{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-  .no b{color:var(--ink);font-size:14px;letter-spacing:.04em}
-  .tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--ink);border-radius:999px;padding:6px 14px}
-  .tag.warn{border-color:var(--amber);color:var(--amber)}
-  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
-  .stat .num{font-family:Georgia,serif;font-size:clamp(44px,5.5vw,72px);line-height:1;letter-spacing:-.02em}
-  .stat .cap{margin-top:12px;font-size:14px;line-height:1.55;color:var(--muted);max-width:26ch}
-  .meter{margin-top:44px}
-  .track{height:14px;background:#e7e1d2;border-radius:3px;overflow:hidden;display:flex}
-  .track i{display:block;height:100%;background:var(--accent);width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
-  .track i.hot{background:var(--amber)}
-  .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:10px;letter-spacing:.06em;text-transform:uppercase}
+  .logo span{color:var(--gold)}
+  .cta{background:var(--gold);color:#161207;font-weight:700;font-size:14px;padding:12px 22px;border-radius:999px;text-decoration:none;transition:transform .2s,box-shadow .2s}
+  .cta:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(217,164,65,.35)}
+  .hero{padding:84px 0 64px;text-align:left}
+  .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:26px}
+  h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(54px,9vw,118px);line-height:.98;letter-spacing:-.02em;max-width:11ch}
+  h1 em{font-style:italic;color:var(--gold)}
+  .lede{margin-top:30px;font-size:20px;line-height:1.6;color:var(--muted);max-width:54ch}
+  .lede b{color:var(--cream)}
+  .actions{margin-top:40px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+  .ghost{border:1px solid var(--line);color:var(--cream);padding:12px 22px;border-radius:999px;text-decoration:none;font-size:14px;font-weight:700;transition:border-color .2s,background .2s}
+  .ghost:hover{border-color:var(--gold);background:rgba(217,164,65,.08)}
+  .proof{margin-top:22px;font-size:14px;color:var(--muted)}
+  .proof b{color:var(--mint)}
+  .marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;overflow:hidden;white-space:nowrap}
+  .marquee div{display:inline-block;animation:scroll 26s linear infinite;font-family:Georgia,serif;font-size:20px;color:var(--muted)}
+  .marquee b{color:var(--cream);font-weight:400}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  section{padding:70px 0 10px}
+  .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:36px}
+  .no{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .no b{color:var(--cream);font-size:14px}
+  .tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:7px 15px;color:var(--muted)}
+  .tag.warn{border-color:var(--gold);color:var(--gold)}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{background:linear-gradient(160deg,var(--panel),#0f1b16);border:1px solid var(--line);border-radius:20px;padding:30px;transition:transform .25s,border-color .25s}
+  .card:hover{transform:translateY(-4px);border-color:var(--gold)}
+  .card .num{font-family:Georgia,serif;font-size:clamp(42px,5vw,64px);line-height:1}
+  .card .cap{margin-top:14px;font-size:15px;line-height:1.55;color:var(--muted)}
+  .meter{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:30px}
+  .track{height:16px;background:#0a120e;border-radius:999px;overflow:hidden;display:flex}
+  .track i{display:block;height:100%;width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+  #spent{background:linear-gradient(90deg,#2f9e63,var(--mint))}
+  #ahead{background:repeating-linear-gradient(45deg,var(--gold) 0 10px,#b9872f 10px 20px)}
+  .scale{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:14px}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+  .bignum{font-family:Georgia,serif;font-size:clamp(72px,10vw,140px);line-height:1;color:var(--gold)}
+  .split p{font-size:19px;line-height:1.65;color:var(--muted)}
+  .split p b{color:var(--cream)}
   table{width:100%;border-collapse:collapse}
-  td{padding:20px 0;border-bottom:1px solid var(--line);font-size:17px;vertical-align:middle}
-  tr:first-child td{border-top:1px solid var(--line)}
-  .model{font-weight:700}
-  .share{color:var(--muted);font-size:14px}
-  .mini{width:180px;height:6px;background:#e7e1d2;border-radius:3px;overflow:hidden}
-  .mini i{display:block;height:100%;background:var(--ink)}
-  td:last-child{text-align:right;font-family:Georgia,serif;font-size:24px}
-  .week{display:flex;align-items:flex-end;gap:16px;height:210px;border-bottom:1px solid var(--ink);padding-top:10px}
-  .day{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:12px;height:100%;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-  .col{width:100%;background:#d8d0bc;border-radius:3px 3px 0 0;transition:background .25s}
-  .col:hover{background:var(--accent)}
-  .col.peak{background:var(--ink)}
-  .col.peak:hover{background:var(--amber)}
-  .tip{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
-  .tip .num{font-family:Georgia,serif;font-size:clamp(56px,7vw,96px);line-height:1;color:var(--accent)}
-  .tip p{font-size:18px;line-height:1.65;color:#3c392f}
-  footer{border-top:1px solid var(--ink);padding-top:26px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
-  .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s ease}
+  td{padding:22px 0;border-bottom:1px solid var(--line);font-size:17px}
+  .model{font-weight:700}.share{color:var(--muted);font-size:14px}
+  .mini{width:200px;height:7px;background:#0a120e;border-radius:99px;overflow:hidden}
+  .mini i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#f0c46a)}
+  td:last-child{text-align:right;font-family:Georgia,serif;font-size:26px}
+  .week{display:flex;align-items:flex-end;gap:16px;height:220px;border-bottom:1px solid var(--line)}
+  .day{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:12px;height:100%;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .col{width:100%;background:#1d3329;border-radius:6px 6px 0 0;transition:background .25s,transform .25s}
+  .col:hover{background:var(--mint);transform:scaleY(1.02);transform-origin:bottom}
+  .col.peak{background:var(--gold)}
+  .join{margin-top:80px;background:linear-gradient(150deg,#173327,#0f1f18);border:1px solid var(--line);border-radius:28px;padding:56px;text-align:center}
+  .join h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(36px,5.5vw,60px);line-height:1.1}
+  .join h2 em{font-style:italic;color:var(--gold)}
+  .join p{margin:20px auto 34px;color:var(--muted);font-size:17px;line-height:1.6;max-width:52ch}
+  footer{margin-top:70px;border-top:1px solid var(--line);padding-top:26px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s ease}
   .reveal.in{opacity:1;transform:none}
-  @media(max-width:760px){.hero,.cols,.tip{grid-template-columns:1fr}.mini{display:none}}
-</style></head><body>
-<header><div class="logo">LLM Cost Tracker<span>.</span></div><nav><b>Overview</b> &nbsp; Models &nbsp; Features &nbsp; Settings</nav></header>
+  @media(max-width:800px){.cards,.split{grid-template-columns:1fr}.mini{display:none}.join{padding:40px 26px}}
+</style></head><body><div class="wrap">
+<header>
+  <div class="logo">LLM Cost Tracker<span>.</span></div>
+  <a class="cta" href="https://github.com/Hadikashif456/llm-cost-tracker">Star on GitHub</a>
+</header>
 
 <div class="hero">
-  <h1>Know what your <em>AI</em> costs.</h1>
-  <p class="lede">Every model call, counted as it happens. <b>Budget left, cost by model,</b> and the bill you are heading for — seen now, not at the end of the month.</p>
+  <div class="eyebrow">For developers building with AI</div>
+  <h1>Your AI bill is <em>lying</em> to you.</h1>
+  <p class="lede">It stays quiet all month, then surprises you. This tracker counts <b>every model call as it happens</b> — budget left, cost by model, and the bill you are heading for, while you can still change it.</p>
+  <div class="actions">
+    <a class="cta" href="https://github.com/Hadikashif456/llm-cost-tracker">Get it free on GitHub</a>
+    <a class="ghost" href="#numbers">See the numbers</a>
+  </div>
+  <p class="proof"><b>Open source, MIT.</b> Runs on your laptop. Your data never leaves it.</p>
 </div>
 
-<section class="reveal">
-  <div class="head"><div class="no">01 — <b>December</b></div><div class="tag">Inside budget</div></div>
-  <div class="cols">
-    <div class="stat"><div class="num">$71.50</div><div class="cap">Budget left of $100, with 17 days still to go.</div></div>
-    <div class="stat"><div class="num">$28.50</div><div class="cap">Spent so far across 20 recorded AI calls.</div></div>
-    <div class="stat"><div class="num">$2.85</div><div class="cap">Average cost per day over the last 10 days.</div></div>
+<div class="marquee"><div>
+  <b>Budget left</b> · Predicted bill · Cost by model · Cost by feature · Budget warnings · <b>Budget left</b> · Predicted bill · Cost by model · Cost by feature · Budget warnings ·&nbsp;
+</div></div>
+
+<section id="numbers" class="reveal">
+  <div class="head"><div class="no">01 — <b>December so far</b></div><div class="tag">Inside budget</div></div>
+  <div class="cards">
+    <div class="card"><div class="num">$71.50</div><div class="cap">Budget left of $100, with 17 days still to go.</div></div>
+    <div class="card"><div class="num">$28.50</div><div class="cap">Spent across 20 recorded AI calls in 10 days.</div></div>
+    <div class="card"><div class="num">$2.85</div><div class="cap">Average cost per day. Small daily leaks become month-end shocks.</div></div>
   </div>
   <div class="meter">
-    <div class="track"><i id="spent"></i><i id="ahead" class="hot"></i></div>
+    <div class="track"><i id="spent"></i><i id="ahead"></i></div>
     <div class="scale"><span>Spent $28.50</span><span>Predicted $95</span><span>Budget $100</span></div>
   </div>
 </section>
 
 <section class="reveal">
-  <div class="head"><div class="no">02 — <b>Predicted bill</b></div><div class="tag warn">95% of budget</div></div>
-  <div class="tip">
-    <div class="num">$95.00</div>
-    <p>At the current speed, December ends at $95. That is inside budget, but with almost nothing spare. One busy week pushes you over — <b>decide now</b>: slow down, switch a model, or raise the budget.</p>
+  <div class="head"><div class="no">02 — <b>The bill you are heading for</b></div><div class="tag warn">95% of budget</div></div>
+  <div class="split">
+    <div class="bignum">$95</div>
+    <p>At the current speed, December ends at $95 — inside budget, with almost nothing spare. <b>One busy week pushes you over.</b> The tracker tells you now, while switching a model or raising the budget is still a calm decision, not a panic.</p>
   </div>
 </section>
 
 <section class="reveal">
-  <div class="head"><div class="no">03 — <b>Cost by model</b></div><div class="tag">2 models</div></div>
+  <div class="head"><div class="no">03 — <b>Where the money goes</b></div><div class="tag">2 models</div></div>
   <table>
     <tr><td><span class="model">claude-sonnet</span> <span class="share">· 92% of spend</span></td>
         <td><div class="mini"><i style="width:92%"></i></div></td><td>$26.10</td></tr>
@@ -105,18 +137,24 @@
 
 <section class="reveal">
   <div class="head"><div class="no">05 — <b>One change</b></div><div class="tag">Save $18 / month</div></div>
-  <div class="tip">
-    <div class="num">−$18</div>
-    <p>Chat sends every message to the expensive model. Short replies can go to gpt-4o-mini instead. <b>Same answers, smaller bill</b> — and your predicted month drops from $95 to about $77.</p>
+  <div class="split">
+    <div class="bignum">−$18</div>
+    <p>Chat sends every message to the expensive model. Short replies can go to gpt-4o-mini. <b>Same answers, smaller bill</b> — and the predicted month drops from $95 to about $77.</p>
   </div>
 </section>
 
-<footer><span>LLM Cost Tracker — demo data</span><span>Runs on your laptop. Your data stays with you.</span></footer>
+<div class="join reveal">
+  <h2>Build it <em>with</em> us.</h2>
+  <p>Starter issues are open and labelled. Pick one, comment, and it is yours. First contributors get reviewed fast and thanked by name.</p>
+  <a class="cta" href="https://github.com/Hadikashif456/llm-cost-tracker/issues">See starter issues</a>
+</div>
 
+<footer><span>LLM Cost Tracker — demo data</span><span>Open source · MIT · Made by Hadi Kashif</span></footer>
+</div>
 <script>
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) e.target.classList.add('in');
-  }), {threshold: .15});
+  }), {threshold: .12});
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   requestAnimationFrame(() => {
     document.getElementById('spent').style.width = '28.5%';
