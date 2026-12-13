@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Cost Tracker</title>
+<style>
+  *{box-sizing:border-box;margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+  body{background:#000;color:#fff;padding:36px 20px 60px}
+  .wrap{max-width:860px;margin:0 auto}
+  h1{font-size:36px;letter-spacing:-.6px}
+  .sub{color:#98989f;margin:6px 0 30px;font-size:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+  .card{background:#1c1c1e;border-radius:24px;padding:26px;animation:rise .7s ease both}
+  .card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}
+  .card:nth-child(4){animation-delay:.24s}.card:nth-child(5){animation-delay:.32s}
+  .card:nth-child(6){animation-delay:.4s}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .label{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+  .blue{color:#0a84ff}.green{color:#30d158}.orange{color:#ff9f0a}.pink{color:#ff375f}.purple{color:#bf5af2}
+  .big{font-size:44px;font-weight:700;letter-spacing:-1.2px;margin-top:8px}
+  .note{color:#98989f;font-size:15px;margin-top:6px;line-height:1.45}
+  .ringwrap{display:flex;align-items:center;gap:24px}
+  .ring{transform:rotate(-90deg)}
+  .ring .track{stroke:#2c2c2e}
+  .ring .value{stroke:url(#grad);stroke-linecap:round;stroke-dasharray:377;stroke-dashoffset:377;animation:fill 1.4s ease .3s forwards}
+  @keyframes fill{to{stroke-dashoffset:107}}
+  .bar{height:12px;border-radius:8px;background:#2c2c2e;margin:10px 0 18px;overflow:hidden}
+  .fill{height:100%;width:0;border-radius:8px;animation:grow 1.2s ease .4s forwards}
+  @keyframes grow{to{width:var(--w)}}
+  .row{display:flex;justify-content:space-between;font-size:16px;margin-top:16px}
+  .week{display:flex;align-items:flex-end;gap:10px;height:110px;margin-top:20px}
+  .day{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;color:#98989f;font-size:12px}
+  .col{width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#0a84ff,#5e5ce6);height:0;animation:growup 1s ease .5s forwards}
+  @keyframes growup{to{height:var(--h)}}
+</style></head><body><div class="wrap">
+<h1>LLM Cost Tracker</h1>
+<p class="sub">Demo data. Your real AI calls will fill this page.</p>
+<div class="grid">
+  <div class="card ringwrap">
+    <svg class="ring" width="140" height="140" viewBox="0 0 140 140">
+      <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#30d158"/>
+      </linearGradient></defs>
+      <circle class="track" cx="70" cy="70" r="60" fill="none" stroke-width="16"/>
+      <circle class="value" cx="70" cy="70" r="60" fill="none" stroke-width="16"/>
+    </svg>
+    <div><div class="label blue">Budget left</div><div class="big">$71.50</div>
+    <div class="note">of $100 this month</div></div>
+  </div>
+  <div class="card"><div class="label green">Spent so far</div><div class="big">$28.50</div>
+    <div class="note">20 AI calls in 10 days</div></div>
+  <div class="card"><div class="label orange">Predicted bill</div><div class="big">$95.00</div>
+    <div class="note">At this speed you will use 95% of your budget. Slow down or raise it.</div></div>
+  <div class="card"><div class="label pink">Cost by model</div>
+    <div class="row"><span>claude-sonnet</span><b>$26.10</b></div>
+    <div class="bar"><div class="fill" style="--w:92%;background:linear-gradient(90deg,#ff375f,#ff9f0a)"></div></div>
+    <div class="row"><span>gpt-4o-mini</span><b>$2.40</b></div>
+    <div class="bar"><div class="fill" style="--w:9%;background:linear-gradient(90deg,#ff375f,#ff9f0a)"></div></div>
+  </div>
+  <div class="card"><div class="label purple">Last 7 days</div>
+    <div class="week">
+      <div class="day"><div class="col" style="--h:38px"></div>M</div>
+      <div class="day"><div class="col" style="--h:52px"></div>T</div>
+      <div class="day"><div class="col" style="--h:44px"></div>W</div>
+      <div class="day"><div class="col" style="--h:70px"></div>T</div>
+      <div class="day"><div class="col" style="--h:88px"></div>F</div>
+      <div class="day"><div class="col" style="--h:30px"></div>S</div>
+      <div class="day"><div class="col" style="--h:60px"></div>S</div>
+    </div>
+    <div class="note">Friday was your most expensive day.</div></div>
+  <div class="card"><div class="label green">Smart tip</div>
+    <p class="note" style="color:#fff;font-size:16px;margin-top:14px">Chat uses the expensive model for every message. Moving short replies to gpt-4o-mini could save about <b>$18 a month</b>.</p></div>
+</div></div></body></html>
