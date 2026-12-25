@@ -34,6 +34,24 @@ print(tracker.summary())
 Open `dashboard.html` in your browser to see the demo dashboard: budget
 ring, cost bars, and the predicted bill.
 
+## Keep history across restarts
+
+Save your budget and recorded calls to a local file. In a later Python
+session, load the file before recording more calls.
+
+```python
+tracker.save("calls.json")
+
+# After restarting Python
+from tracker import CostTracker
+
+tracker = CostTracker.load("calls.json")
+print(tracker.summary())
+```
+
+Each save replaces the snapshot. Keep it private and save again after adding
+calls. Costs use the current price table. The HTML dashboard still uses demo data.
+
 ## Roadmap
 
 - [ ] Auto-record real OpenAI and Anthropic calls with two lines of code
