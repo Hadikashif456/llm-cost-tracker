@@ -1,6 +1,9 @@
 """LLM cost tracker core: record AI calls, total the cost, predict the bill."""
-from dataclasses import dataclass, field
+import json
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 # price per 1M tokens (input, output) in USD; update as providers change
 PRICES = {
@@ -33,6 +36,31 @@ class CostTracker:
         c = Call(model, input_tokens, output_tokens, when or datetime.now(), feature)
         self.calls.append(c)
         return c
+
+    def save(self, path: str | Path) -> None:
+        """Replace a local snapshot only after writing it in full."""
+        path = Path(path)
+        history = {
+            "monthly_budget": self.monthly_budget,
+            "calls": [{**asdict(c), "when": c.when.isoformat()} for c in self.calls],
+        }
+        temp = NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False)
+        try:
+            with temp:
+                json.dump(history, temp, ensure_ascii=False, allow_nan=False)
+            Path(temp.name).replace(path)
+        finally:
+            Path(temp.name).unlink(missing_ok=True)
+
+    @classmethod
+    def load(cls, path: str | Path) -> "CostTracker":
+        """Restore the budget and calls from a snapshot created by save()."""
+        history = json.loads(Path(path).read_text(encoding="utf-8"))
+        tracker = cls(monthly_budget=history["monthly_budget"])
+        for call in history["calls"]:
+            call["when"] = datetime.fromisoformat(call["when"])
+            tracker.calls.append(Call(**call))
+        return tracker
 
     @property
     def total_cost(self) -> float:
