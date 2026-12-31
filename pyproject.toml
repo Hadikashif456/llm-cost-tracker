@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llm-cost-tracker"
-version = "0.1.0"
+version = "0.2.0"
 description = "Know what your AI app really costs. Track LLM calls, see budget left, and predict the month bill."
 readme = "README.md"
 license = { text = "MIT" }

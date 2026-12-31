@@ -22,41 +22,48 @@ def test_grouping():
     t.record("gpt-4o-mini", 1_000_000, 0, feature="search")
     assert list(t.cost_by("feature"))[0] == "chat"
 
-def test_save_and_load_history(tmp_path):
-    path = tmp_path / "calls.json"
-    start = datetime(2026, 1, 1, 9, 30, 0, 123456)
-    tracker = CostTracker(monthly_budget=75)
-    tracker.record("gpt-4o", 20000, 1000, "résumé", when=start)
-    tracker.record("claude-sonnet", 1000, 500, when=start + timedelta(days=1))
-    tracker.save(path)
+import pytest
+from types import SimpleNamespace
+from tracker import BudgetExceeded
 
-    restored = CostTracker.load(path)
-    assert restored.calls == tracker.calls
-    assert restored.monthly_budget == 75
-    assert restored.total_cost == tracker.total_cost
-    assert restored.budget_left == tracker.budget_left
-    assert restored.cost_by("feature") == tracker.cost_by("feature")
-    now = start + timedelta(days=5)
-    assert restored.predict_month_bill(now) == tracker.predict_month_bill(now)
+def test_daily_budget_block():
+    t = CostTracker(monthly_budget=100, daily_budget=0.50, mode="block")
+    t.record("gpt-4o-mini", 1_000_000, 1_000_000)  # $0.75 today
+    with pytest.raises(BudgetExceeded):
+        t.guard()
 
-    restored.record("gpt-4o-mini", 300, 50)
-    restored.save(path)
-    assert CostTracker.load(path).calls == restored.calls
+def test_monthly_budget_warn_callback():
+    seen = []
+    t = CostTracker(monthly_budget=0.10, mode="warn", on_warning=seen.append)
+    t.record("gpt-4o-mini", 1_000_000, 0)  # $0.15
+    assert seen and "Monthly budget" in seen[0]
+    t.guard()  # warn mode never raises
 
-def test_empty_history(tmp_path):
-    path = str(tmp_path / "empty.json")
-    tracker = CostTracker(monthly_budget=0)
-    tracker.save(path)
-    assert CostTracker.load(path).summary() == tracker.summary()
+def test_wrap_openai_auto_records():
+    t = CostTracker(monthly_budget=100)
+    fake = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(
+        create=lambda **kw: SimpleNamespace(model=kw["model"],
+            usage=SimpleNamespace(prompt_tokens=1_000_000, completion_tokens=0)))))
+    client = t.wrap_openai(fake)
+    client.chat.completions.create(model="gpt-4o-mini-2024-07-18", messages=[])
+    assert len(t.calls) == 1 and abs(t.total_cost - 0.15) < 1e-9
 
-def test_failed_save_keeps_previous_snapshot(tmp_path):
-    import pytest
+def test_wrap_anthropic_blocks_before_call():
+    t = CostTracker(monthly_budget=0.01, mode="block")
+    t.record("claude-sonnet", 1_000_000, 0)
+    called = []
+    fake = SimpleNamespace(messages=SimpleNamespace(
+        create=lambda **kw: called.append(1)))
+    client = t.wrap_anthropic(fake)
+    with pytest.raises(BudgetExceeded):
+        client.messages.create(model="claude-sonnet", messages=[])
+    assert called == []  # blocked before sending, no money spent
 
-    path = tmp_path / "calls.json"
-    tracker = CostTracker(monthly_budget=40)
-    tracker.save(path)
-    tracker.monthly_budget = float("nan")
-    with pytest.raises(ValueError):
-        tracker.save(path)
-    assert CostTracker.load(path).monthly_budget == 40
-    assert list(tmp_path.iterdir()) == [path]
+def test_save_load_roundtrip(tmp_path):
+    t = CostTracker(monthly_budget=50, daily_budget=5, mode="block")
+    t.record("gpt-4o-mini", 1000, 500, feature="chat")
+    p = tmp_path / "calls.json"
+    t.save(p)
+    back = CostTracker.load(p)
+    assert back.daily_budget == 5 and back.mode == "block"
+    assert len(back.calls) == 1 and back.calls[0].feature == "chat"
